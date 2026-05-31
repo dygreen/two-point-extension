@@ -13,18 +13,11 @@
     "service_worker": "src/background/service-worker.ts",
     "type": "module"
   },
-  "content_scripts": [
-    {
-      "matches": ["<all_urls>"],
-      "js": ["src/content/content.ts"]
-    }
-  ],
-  "permissions": ["sidePanel", "storage"],
+  "permissions": ["sidePanel", "storage", "contextMenus", "scripting"],
   "host_permissions": [
-    "https://dapi.kakao.com/*",
-    "https://apis-navi.kakaomobility.com/*",
-    "https://api.odsay.com/*"
+    "https://two-point-proxy.dygreen0319.workers.dev/*"
   ],
+  "optional_host_permissions": ["<all_urls>"],
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",

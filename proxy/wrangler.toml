@@ -1,0 +1,20 @@
+name = "two-point-proxy"
+main = "src/index.ts"
+compatibility_date = "2025-05-01"
+
+# 허용할 확장 Origin 목록 (콤마 구분).
+# 개발 중에는 manifest "key"로 확장 ID를 고정하거나, 배포 후 웹스토어가 부여한
+# 고정 ID(chrome-extension://<id>)를 여기에 넣는다. 비워두면 Origin 검증을 건너뛴다.
+[vars]
+ALLOWED_ORIGINS = "chrome-extension://kfopmcailihbkdcconijgehniojleicn"
+
+# Cloudflare 네이티브 레이트리밋 바인딩 (IP당 60초에 100건)
+[[unsafe.bindings]]
+name = "RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1001"
+simple = { limit = 100, period = 60 }
+
+# 비밀 키는 wrangler.toml에 적지 않는다. 아래 명령으로 등록:
+#   npx wrangler secret put KAKAO_REST_KEY
+#   npx wrangler secret put ODSAY_KEY

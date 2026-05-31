@@ -1,6 +1,8 @@
 node_modules/
 dist/
+*.zip
 .env.local
 .env.*.local
 *.local
 .DS_Store
+.idea/

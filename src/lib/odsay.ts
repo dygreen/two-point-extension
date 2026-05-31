@@ -1,5 +1,7 @@
 import { Coord, TransitPath, TransitSubPath, LaneSegment } from '../types/route';
-import { ODSAY_KEY, ODSAY_BASE } from './config';
+import { ODSAY_BASE } from './config';
+
+// apiKey는 프록시 Worker가 주입한다. 클라이언트는 키를 다루지 않는다.
 
 // ODsay class 값 → 호선 공식 색상
 // ODsay subwayCode 기준 (searchPubTransPathT lane.subwayCode = loadLane lane.type)
@@ -49,8 +51,7 @@ export async function getTransitRoutes(origin: Coord, destination: Coord): Promi
     `${ODSAY_BASE}/searchPubTransPathT` +
     `?SX=${origin.lng}&SY=${origin.lat}` +
     `&EX=${destination.lng}&EY=${destination.lat}` +
-    `&OPT=0&SearchType=0&SearchPathType=0` +
-    `&apiKey=${encodeURIComponent(ODSAY_KEY)}`;
+    `&OPT=0&SearchType=0&SearchPathType=0`;
 
   const res = await fetch(url);
   if (!res.ok) throw new Error(`ODsay 대중교통 경로 오류: ${res.status}`);
@@ -92,7 +93,7 @@ export async function getTransitRoutes(origin: Coord, destination: Coord): Promi
 /** 선택한 경로의 노선 그래픽 좌표 로드 → 호선/버스별 색상 세그먼트 배열 */
 export async function loadTransitLane(mapObj: string): Promise<LaneSegment[]> {
   if (!mapObj) return [];
-  const url = `${ODSAY_BASE}/loadLane?mapObject=0:0@${mapObj}&apiKey=${encodeURIComponent(ODSAY_KEY)}`;
+  const url = `${ODSAY_BASE}/loadLane?mapObject=0:0@${mapObj}`;
   const res = await fetch(url);
   if (!res.ok) return [];
   const data = await res.json();

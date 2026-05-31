@@ -1,5 +1,5 @@
 import { Coord, CarRoute } from '../types/route';
-import { KAKAO_REST_KEY, KAKAO_NAVI_BASE } from './config';
+import { KAKAO_NAVI_BASE } from './config';
 
 /**
  * 다음 평일 오전 8시의 날짜시각 문자열 반환 (YYYYMMDDHHmm)
@@ -46,9 +46,8 @@ export async function getCarRoute(
     url += `&departure_time=${departureTime}`;
   }
 
-  const res = await fetch(url, {
-    headers: { Authorization: `KakaoAK ${KAKAO_REST_KEY}` },
-  });
+  // 인증(KakaoAK 헤더)은 프록시 Worker가 주입한다.
+  const res = await fetch(url);
 
   if (!res.ok) throw new Error(`카카오 자동차 경로 오류: ${res.status}`);
 

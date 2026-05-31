@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { AddressInput } from './components/AddressInput';
 import { RouteResult } from './components/RouteResult';
 import { MapView } from './components/MapView';
+import { Settings } from './components/Settings';
 import { getCarRoute, getNextWeekdayRushHour } from '../lib/kakaoMobility';
 import { getTransitRoutes, loadTransitLane } from '../lib/odsay';
 import { geocode } from '../lib/kakaoLocal';
@@ -24,6 +25,7 @@ export function App() {
   const [laneLoading, setLaneLoading] = useState(false);
   const [activeMode, setActiveMode] = useState<RouteMode>('car');
   const [hasResult, setHasResult] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
 
   // 콘텐츠 스크립트가 storage.local에 직접 쓴 값을 감지
   useEffect(() => {
@@ -164,7 +166,17 @@ export function App() {
     <div className="app">
       <header className="app-header">
         <h1>TWO POINT</h1>
+        <button
+          className="app-settings-btn"
+          onClick={() => setShowSettings((v) => !v)}
+          aria-label="설정"
+          title="설정"
+        >
+          ⚙
+        </button>
       </header>
+
+      {showSettings && <Settings onClose={() => setShowSettings(false)} />}
 
       <div className="app-inputs">
         <AddressInput
@@ -228,12 +240,21 @@ export function App() {
           <p>출발지와 도착지를 입력하고</p>
           <p>길찾기 버튼을 누르세요.</p>
           <p className="hint-secondary">
-            웹페이지의 주소 텍스트를 드래그하면
+            웹페이지에서 주소 텍스트를 선택하고 우클릭하면
             <br />
-            출발지/도착지를 자동으로 설정할 수 있습니다.
+            출발지/도착지로 설정할 수 있습니다.
+            <br />
+            (설정 ⚙ 에서 플로팅 툴바 방식으로 바꿀 수 있어요)
           </p>
         </div>
       )}
+
+      <footer className="app-footer">
+        대중교통 정보 powered by{' '}
+        <a href="https://www.odsay.com" target="_blank" rel="noreferrer">
+          ODsay
+        </a>
+      </footer>
     </div>
   );
 }

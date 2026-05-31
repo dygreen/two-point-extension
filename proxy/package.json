@@ -1,0 +1,16 @@
+{
+  "name": "two-point-proxy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TWO POINT 확장용 API 키 보호 프록시 (Cloudflare Worker)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250501.0",
+    "typescript": "^5.5.3",
+    "wrangler": "^4.14.0"
+  }
+}

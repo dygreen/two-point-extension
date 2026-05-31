@@ -1,14 +1,12 @@
 import { PlaceResult } from '../types/route';
-import { KAKAO_REST_KEY, KAKAO_LOCAL_BASE } from './config';
+import { KAKAO_LOCAL_BASE } from './config';
 
-function kakaoHeaders(): HeadersInit {
-  return { Authorization: `KakaoAK ${KAKAO_REST_KEY}` };
-}
+// 인증(KakaoAK 헤더)은 프록시 Worker가 주입한다. 클라이언트는 키를 다루지 않는다.
 
 /** 장소명 키워드로 검색 (자동완성용) */
 export async function searchKeyword(query: string): Promise<PlaceResult[]> {
   const url = `${KAKAO_LOCAL_BASE}/search/keyword.json?query=${encodeURIComponent(query)}&size=5`;
-  const res = await fetch(url, { headers: kakaoHeaders() });
+  const res = await fetch(url);
   if (!res.ok) throw new Error(`카카오 키워드 검색 오류: ${res.status}`);
   const data = await res.json();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -22,7 +20,7 @@ export async function searchKeyword(query: string): Promise<PlaceResult[]> {
 /** 주소 문자열로 검색 (지번/도로명 주소 → 좌표) */
 export async function searchAddress(query: string): Promise<PlaceResult[]> {
   const url = `${KAKAO_LOCAL_BASE}/search/address.json?query=${encodeURIComponent(query)}&size=5`;
-  const res = await fetch(url, { headers: kakaoHeaders() });
+  const res = await fetch(url);
   if (!res.ok) throw new Error(`카카오 주소 검색 오류: ${res.status}`);
   const data = await res.json();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
