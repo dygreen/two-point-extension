@@ -1,7 +1,33 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { setWorkerUrl } from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import '@maplibre/maplibre-gl-leaflet';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import type { Coord, LaneSegment, RouteMode } from '../../types/route';
+
+setWorkerUrl(maplibreWorkerUrl);
+
+// OSM.org 공개 타일 서버는 쓸 수 없지만, 같은 OSM 데이터를 OSM Bright 스타일로 렌더한다.
+const OPENFREEMAP_STYLE = 'https://tiles.openfreemap.org/styles/bright';
+
+/** 한국 지도에서는 쓰이지 않고, 속성 타입이 안 맞아 MapLibre 경고만 내는 미국 고속도로 표지 레이어 */
+const US_SHIELD_LAYER_IDS = new Set([
+  'highway-shield-non-us',
+  'highway-shield-us-interstate',
+  'road_shield_us',
+]);
+
+async function loadBasemapStyle(): Promise<object> {
+  const res = await fetch(OPENFREEMAP_STYLE);
+  if (!res.ok) throw new Error(`Failed to load map style: ${res.status}`);
+  const style = (await res.json()) as { layers?: Array<{ id?: string }> };
+  if (Array.isArray(style.layers)) {
+    style.layers = style.layers.filter((layer) => !US_SHIELD_LAYER_IDS.has(layer.id ?? ''));
+  }
+  return style;
+}
 
 interface Props {
   origin: Coord | null;
@@ -34,14 +60,25 @@ export function MapView({ origin, destination, path, segments, mode }: Props) {
       zoomControl: true,
     });
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© <a href="https://www.openstreetmap.org/copyright">OSM</a>',
-      maxZoom: 19,
-    }).addTo(map);
+    map.attributionControl.addAttribution(
+      '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://openfreemap.org/">OpenFreeMap</a>',
+    );
 
     mapRef.current = map;
 
+    let cancelled = false;
+    void loadBasemapStyle()
+      .then((style) => {
+        if (cancelled) return;
+        L.maplibreGL({ style, attributionControl: false }).addTo(map);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        L.maplibreGL({ style: OPENFREEMAP_STYLE, attributionControl: false }).addTo(map);
+      });
+
     return () => {
+      cancelled = true;
       map.remove();
       mapRef.current = null;
     };

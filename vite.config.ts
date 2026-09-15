@@ -11,6 +11,10 @@ export default defineConfig({
     react(),
     crx({ manifest }),
   ],
+  // MapLibre 워커를 확장 패키지 안의 동일 origin 파일로 묶는다 (MV3 CSP는 blob: 워커를 막음).
+  worker: {
+    format: 'es',
+  },
   // 사이드패널 높이에 맞게 빌드 청크 분리
   build: {
     rollupOptions: {

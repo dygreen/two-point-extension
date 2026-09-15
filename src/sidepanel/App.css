@@ -773,6 +773,11 @@ body {
   height: 100%;
 }
 
+.map-view .maplibregl-map {
+  width: 100%;
+  height: 100%;
+}
+
 /* Leaflet 귀속 텍스트 작게 */
 .leaflet-control-attribution {
   font-size: 9px !important;
